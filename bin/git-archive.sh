@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-set -euo pipefail
 # git-archive.sh
+set -euo pipefail
 
 name="$(basename "$PWD")"
 timestamp="$(date -u +"%Y%m%d_%H%M%SZ")"
