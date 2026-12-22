@@ -1,6 +1,28 @@
 #!/usr/bin/env bash
 set -e
 
+usage() {
+    local script=${0##*/}
+    cat <<EOF
+Usage: $script [OPTIONS] URL [URL...]
+
+  -V, --no-video    Disable video downloads
+  -a, --audio       Download MP3
+  -s, --subtitles   Save Russian and English subtitles, including auto-generated ones
+  -t, --thumbnail   Save the thumbnail as a separate file
+  -h, --help        Show this help
+
+By default, download MKV video, preferring 1080p.
+With -V, select at least one of -a, -s, or -t. Short options can be combined.
+Downloads use Docker and are saved to the current directory.
+
+Examples:
+  $script 'https://www.youtube.com/watch?v=VIDEO_ID'
+  $script -ast 'https://www.youtube.com/watch?v=VIDEO_ID'
+  $script -Vast 'https://www.youtube.com/watch?v=VIDEO_ID'
+EOF
+}
+
 download() {
     docker run --rm \
         -v youtube-dl_data:/config \
@@ -11,40 +33,59 @@ download() {
         --ignore-config \
         --windows-filenames \
         --no-overwrites \
-        # --sleep-subtitles 5 \
         "$@"
 }
 
-video=false
+video=true
 audio=false
 subtitles=false
 thumbnail=false
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --video)      video=true ;;
+        -h|--help)    usage; exit 0 ;;
+        --no-video)   video=false ;;
         --audio)      audio=true ;;
         --subtitles)  subtitles=true ;;
         --thumbnail)  thumbnail=true ;;
-        -[vast]*)
-            [[ "$1" == *v* ]] && video=true
-            [[ "$1" == *a* ]] && audio=true
-            [[ "$1" == *s* ]] && subtitles=true
-            [[ "$1" == *t* ]] && thumbnail=true
+        -[Vast]*)
+            for ((i = 1; i < ${#1}; i++)); do
+                case "${1:i:1}" in
+                    V) video=false ;;
+                    a) audio=true ;;
+                    s) subtitles=true ;;
+                    t) thumbnail=true ;;
+                    *) usage >&2; exit 1 ;;
+                esac
+            done
             ;;
+        -*) usage >&2; exit 1 ;;
         *) break ;;
     esac
     shift
 done
 
-if [[ $# -eq 0 ]] || ! { $video || $audio || $subtitles || $thumbnail; }; then
-    echo "Usage: $0 [-vast] URL..."
-    echo "  -v, --video       Download video"
-    echo "  -a, --audio       Download MP3"
-    echo "  -s, --subtitles   Download subtitles"
-    echo "  -t, --thumbnail   Download thumbnail"
+if [[ $# -eq 0 ]]; then
+    usage >&2
     exit 1
 fi
+
+if ! { $video || $audio || $subtitles || $thumbnail; }; then
+    echo 'With --no-video, select at least one of --audio, --subtitles, or --thumbnail.' >&2
+    usage >&2
+    exit 1
+fi
+
+urls=()
+for url in "$@"; do
+    case "$url" in
+        http://*|https://*|http\\://*|https\\://*)
+            url=${url//\\:/:}
+            url=${url//\\./.}
+            ;;
+    esac
+    urls+=("$url")
+done
 
 args=()
 
@@ -80,7 +121,7 @@ if $thumbnail; then
     args+=(--write-thumbnail)
 fi
 
-download "${args[@]}" "$@"
+download "${args[@]}" "${urls[@]}"
 
 if $subtitles; then
     download \
@@ -89,5 +130,5 @@ if $subtitles; then
         --write-auto-subs \
         --sub-langs "ru,en" \
         -o "%(title)s [%(id)s].auto.%(ext)s" \
-        "$@"
+        "${urls[@]}"
 fi
