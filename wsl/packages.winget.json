@@ -4,66 +4,41 @@
   "Sources": [
     {
       "Packages": [
-        {
-          "PackageIdentifier": "7zip.7zip"
-        },
-        {
-          "PackageIdentifier": "AIMP.AIMP"
-        },
-        {
-          "PackageIdentifier": "AmneziaVPN.AmneziaVPN"
-        },
-        {
-          "PackageIdentifier": "Cryptomator.Cryptomator"
-        },
-        {
-          "PackageIdentifier": "Docker.DockerDesktop"
-        },
-        {
-          "PackageIdentifier": "EpicGames.EpicGamesLauncher"
-        },
-        {
-          "PackageIdentifier": "FastStone.Viewer"
-        },
-        {
-          "PackageIdentifier": "Git.Git"
-        },
-        {
-          "PackageIdentifier": "Google.Chrome.EXE"
-        },
-        {
-          "PackageIdentifier": "Klocman.BulkCrapUninstaller"
-        },
-        {
-          "PackageIdentifier": "Microsoft.VisualStudioCode"
-        },
-        {
-          "PackageIdentifier": "mpv.net"
-        },
-        {
-          "PackageIdentifier": "OpenVPNTechnologies.OpenVPNConnect"
-        },
-        {
-          "PackageIdentifier": "qBittorrent.qBittorrent"
-        },
-        {
-          "PackageIdentifier": "ShareX.ShareX"
-        },
-        {
-          "PackageIdentifier": "Tailscale.Tailscale"
-        },
-        {
-          "PackageIdentifier": "Telegram.TelegramDesktop"
-        },
-        {
-          "PackageIdentifier": "Valve.Steam"
-        }
+        { "PackageIdentifier": "7zip.7zip" },
+        { "PackageIdentifier": "AIMP.AIMP" },
+        { "PackageIdentifier": "AmneziaVPN.AmneziaVPN" },
+        { "PackageIdentifier": "Cryptomator.Cryptomator" },
+        { "PackageIdentifier": "Docker.DockerDesktop" },
+        { "PackageIdentifier": "FastStone.Viewer" },
+        { "PackageIdentifier": "Git.Git" },
+        { "PackageIdentifier": "Google.Chrome.EXE" },
+        { "PackageIdentifier": "Klocman.BulkCrapUninstaller" },
+        { "PackageIdentifier": "mpv.net" },
+        { "PackageIdentifier": "qBittorrent.qBittorrent" },
+        { "PackageIdentifier": "Tailscale.Tailscale" },
+        { "PackageIdentifier": "Valve.Steam" }
       ],
       "SourceDetails": {
         "Argument": "https://cdn.winget.microsoft.com/cache",
         "Identifier": "Microsoft.Winget.Source_8wekyb3d8bbwe",
         "Name": "winget",
         "Type": "Microsoft.PreIndexed.Package"
+      }
+    },
+    {
+      "Packages": [
+        { "PackageIdentifier": "9MVZQVXJBQ9V" },
+        { "PackageIdentifier": "XP99VR1BPSBQJ2" },
+        { "PackageIdentifier": "XPDLGW32HHRB5P" },
+        { "PackageIdentifier": "9NBLGGH4Z1SP" },
+        { "PackageIdentifier": "9NZTWSQNTD0S" },
+        { "PackageIdentifier": "XP9KHM4BK9FZ7Q" }
+      ],
+      "SourceDetails": {
+        "Argument": "https://storeedgefd.dsx.mp.microsoft.com/v9.0",
+        "Identifier": "StoreEdgeFD",
+        "Name": "msstore",
+        "Type": "Microsoft.Rest"
       }
     }
   ],
