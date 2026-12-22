@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -e
 
+readonly image=jeeaaasustest/youtube-dl
+
 usage() {
     local script=${0##*/}
     cat <<EOF
@@ -14,7 +16,7 @@ Usage: $script [OPTIONS] URL [URL...]
 
 By default, download MKV video, preferring 1080p.
 With -V, select at least one of -a, -s, or -t. Short options can be combined.
-Downloads use Docker and are saved to the current directory.
+The Docker image is pulled before downloading. Files are saved to the current directory.
 
 Examples:
   $script 'https://www.youtube.com/watch?v=VIDEO_ID'
@@ -29,7 +31,7 @@ download() {
         -v "$PWD":/downloads \
         -w /downloads \
         --entrypoint yt-dlp \
-        jeeaaasustest/youtube-dl \
+        "$image" \
         --ignore-config \
         --windows-filenames \
         --no-overwrites \
@@ -121,6 +123,7 @@ if $thumbnail; then
     args+=(--write-thumbnail)
 fi
 
+docker pull "$image"
 download "${args[@]}" "${urls[@]}"
 
 if $subtitles; then
