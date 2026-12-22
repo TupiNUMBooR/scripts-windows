@@ -77,11 +77,25 @@ wsl --set-default $Distro
 
 
 # === WSL configuration ===
-Get-Content "$WslDir\wsl.conf" -Raw |
-    wsl -d $Distro -u root -- tee /etc/wsl.conf |
-    Out-Null
+$NewConfig = (Get-Content "$WslDir\wsl.conf") -join "`n"
 
-wsl --terminate $Distro
+$CurrentConfig = (wsl -d $Distro -u root -- sh -c 'test ! -f /etc/wsl.conf || cat /etc/wsl.conf') -join "`n"
+
+if ($NewConfig.TrimEnd() -cne $CurrentConfig.TrimEnd()) {
+    $NewConfig |
+        wsl -d $Distro -u root -- tee /etc/wsl.conf |
+        Out-Null
+
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Failed to update wsl.conf.'
+    }
+
+    Write-Host 'Updated /etc/wsl.conf. Shutting down WSL...'
+    wsl --shutdown
+}
+else {
+    Write-Host '/etc/wsl.conf is up to date.'
+}
 
 
 # === WSL packages and configuration ===
