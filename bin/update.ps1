@@ -57,6 +57,11 @@ Copy-Item "$WslDir\mpv.conf" "$MpvDir\mpv.conf" -Force
 winget source update
 winget import -i "$WslDir\packages.winget.json" @WingetImportArgs
 
+$env:Path = @(
+    [Environment]::GetEnvironmentVariable('Path', 'Machine')
+    [Environment]::GetEnvironmentVariable('Path', 'User')
+) -join ';'
+
 
 # === Git ===
 git config --global push.autoSetupRemote true
@@ -66,7 +71,7 @@ git config --global core.autocrlf input
 # === WSL installation ===
 wsl --update
 if (-not ((wsl --list --quiet) -replace "`0", '' | ForEach-Object { $_.Trim() } | Where-Object { $_ -eq $Distro })) {
-    wsl --install $Distro
+    wsl --install $Distro --no-launch
 }
 wsl --set-default $Distro
 
@@ -81,7 +86,7 @@ wsl --terminate $Distro
 
 # === WSL packages and configuration ===
 $WslUpdateScriptWindowsPath = $WslUpdateScript -replace '\\', '/'
-$WslUpdateScriptPath = wsl -d $Distro -- wslpath -u $WslUpdateScriptWindowsPath
+$WslUpdateScriptPath = wsl -d $Distro -u root -- wslpath -u $WslUpdateScriptWindowsPath
 
 if ($LASTEXITCODE -ne 0 -or -not $WslUpdateScriptPath) {
     throw 'Could not resolve the WSL update script path.'
@@ -89,7 +94,7 @@ if ($LASTEXITCODE -ne 0 -or -not $WslUpdateScriptPath) {
 
 $WslUpdateScriptPath = $WslUpdateScriptPath.Trim()
 
-wsl -d $Distro -- bash $WslUpdateScriptPath
+wsl -d $Distro -u root -- bash $WslUpdateScriptPath
 if ($LASTEXITCODE -ne 0) {
     throw "WSL update failed with exit code $LASTEXITCODE."
 }
