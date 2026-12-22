@@ -1,5 +1,11 @@
 # scripts-windows
 
+![](docs/banner.avif)
+
+![Last Commit](https://img.shields.io/github/last-commit/TupiNUMBooR/scripts-windows)
+![Top Lang](https://img.shields.io/github/languages/top/TupiNUMBooR/scripts-windows)
+![License](https://img.shields.io/github/license/TupiNUMBooR/scripts-windows)
+
 A personal toolbox of small command-line utilities for Windows, WSL, media processing, AI APIs, and everyday developer tasks.
 
 Most scripts are standalone and can be copied or added to your `PATH` individually. The runnable tools live in `bin/`; `wsl/` contains WSL configuration and package lists, while `legacy/` contains retired scripts.
