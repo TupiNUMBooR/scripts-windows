@@ -9,30 +9,6 @@ $WslUpdateScript = Join-Path $PSScriptRoot 'wsl-update.sh'
 $Distro = 'archlinux'
 
 
-# === WSL installation ===
-Write-Host '[WSL] Updating WSL...'
-wsl --update
-
-Write-Host '[WSL] Checking installed distributions...'
-$InstalledDistros = (wsl --list --quiet) -replace "`0", '' |
-    ForEach-Object { $_.Trim() }
-
-if ($Distro -notin $InstalledDistros) {
-    Write-Host "[WSL] Installing $Distro..."
-    wsl --install $Distro --no-launch
-}
-else {
-    Write-Host "[WSL] $Distro is already installed."
-}
-
-Write-Host "[WSL] Checking $Distro startup..."
-wsl -d $Distro -u root -- true
-
-if ($LASTEXITCODE -ne 0) {
-    throw 'WSL is not ready. If a restart is required, restart Windows and run update.cmd again.'
-}
-
-
 # === PowerShell ===
 Write-Host '[PowerShell] Checking execution policy...'
 
@@ -80,6 +56,30 @@ $MpvDir = Join-Path $env:APPDATA 'mpv'
 
 New-Item -ItemType Directory -Force $MpvDir | Out-Null
 Copy-Item "$WslDir\mpv.conf" "$MpvDir\mpv.conf" -Force
+
+
+# === WSL installation ===
+Write-Host '[WSL] Updating WSL...'
+wsl --update
+
+Write-Host '[WSL] Checking installed distributions...'
+$InstalledDistros = (wsl --list --quiet) -replace "`0", '' |
+    ForEach-Object { $_.Trim() }
+
+if ($Distro -notin $InstalledDistros) {
+    Write-Host "[WSL] Installing $Distro..."
+    wsl --install $Distro --no-launch
+}
+else {
+    Write-Host "[WSL] $Distro is already installed."
+}
+
+Write-Host "[WSL] Checking $Distro startup..."
+wsl -d $Distro -u root -- true
+
+if ($LASTEXITCODE -ne 0) {
+    throw 'WSL is not ready. If a restart is required, restart Windows and run update.cmd again.'
+}
 
 
 # === Windows packages ===
