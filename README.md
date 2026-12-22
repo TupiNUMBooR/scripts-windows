@@ -8,46 +8,56 @@
 
 A personal toolbox of small command-line utilities for Windows, WSL, media processing, AI APIs, and everyday developer tasks.
 
-Most scripts are standalone and can be copied or added to your `PATH` individually. The runnable tools live in `bin/`; `wsl/` contains WSL configuration and package lists, while `legacy/` contains retired scripts.
+Most scripts are standalone. Run them from `bin/` or add that directory to your `PATH`. Configuration files and package lists for Windows and WSL live in `wsl/`.
 
 ## Highlights
 
 | Tool | What it does |
 | --- | --- |
-| `cv2.sh` | Convert video, audio and images; create/extract archives; resize, crop, run jobs in parallel, and preserve directory structure. |
-| `ask-ai-text.sh` | Send text to the OpenAI Responses API from a file, argument, or stdin; save responses and track cost. |
-| `ask-ai-image.sh` | Generate images through the OpenAI image API and save them as PNG, WebP or JPEG. |
-| `ask-tts.sh` | Generate speech through the OpenAI API. |
-| `yt-dlp-mp3.sh` | Download YouTube audio and create an MP3 with the video thumbnail embedded as cover art. |
-| `bin/update.ps1` | Bootstrap/update a Windows + WSL development environment. |
-| `bin/wsl-*.sh` | Small helpers for maintaining packages and updating WSL. |
+| [cv](bin/cv) | Convert video, audio, and images, or create and extract archives. Supports resizing, cropping, and parallel jobs. |
+| [cv-avif](bin/cv-avif) | Recursively convert images to AVIF. |
+| [ask-ai-text.sh](bin/ask-ai-text.sh) | Send text from a file, argument, or stdin to the OpenAI Responses API. Save responses and track cost. |
+| [ask-ai-image.sh](bin/ask-ai-image.sh) | Generate images with OpenAI and save them as PNG, WebP, or JPEG. |
+| [ask-tts.sh](bin/ask-tts.sh) | Turn text into speech with the OpenAI audio API. |
+| [yt-dlp.sh](bin/yt-dlp.sh) | Download MKV video through Docker. Optionally save MP3 audio, subtitles, and thumbnails. |
+| [update.cmd](bin/update.cmd) | Run [update.ps1](bin/update.ps1) to install Windows apps with WinGet and set up Arch Linux on WSL. |
+| [wsl-update.sh](bin/wsl-update.sh), [wsl-save-packages.sh](bin/wsl-save-packages.sh), [wsl-autoremove.sh](bin/wsl-autoremove.sh) | Update Arch on WSL, save its installed package list, and remove packages outside that list. |
 
-There are also tiny helpers for Git, `winget`, PATH management, elevation, Trello, subtitles, passwords, and other repetitive jobs.
+Other helpers cover Git archives, WinGet exports, PATH management, PowerShell elevation, Trello exports, Telegram, and password generation.
 
 ## Examples
 
-```bash
-cv2.sh 265 -q 26 -r 1080p video.mov
-cv2.sh jpg -q 88 -r 50% -o converted images/*.png
+Run these commands from the repository root.
 
-printf '%s\n' 'Explain this code' | ask-ai-text.sh
-yt-dlp-mp3.sh https://www.youtube.com/watch?v=dQw4w9WgXcQ
+```bash
+./bin/cv 265 -q 26 -r 1080p video.mov
+./bin/cv jpg -q 88 -r 50% -o converted images/*.png
+
+printf '%s\n' 'Explain this code' | ./bin/ask-ai-text.sh
+./bin/yt-dlp.sh 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+./bin/yt-dlp.sh -Va 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
 ```
 
-Each larger script has built-in help:
+The second `yt-dlp.sh` command downloads MP3 audio only.
+
+Show help for the media and AI tools:
 
 ```bash
-cv2.sh --help
-ask-ai-text.sh --help
-ask-ai-image.sh --help
+./bin/cv --help
+./bin/cv-avif --help
+./bin/yt-dlp.sh --help
+./bin/ask-ai-text.sh --help
+./bin/ask-ai-image.sh --help
+./bin/ask-tts.sh --help
 ```
 
 ## Requirements
 
-Dependencies vary by script. Common ones include Bash/WSL, PowerShell, `ffmpeg`, ImageMagick, `yt-dlp`, `jq`, `curl`, `7z`, and an OpenAI API key for the AI tools.
-
-Use `cv2.sh validate` to check its external dependencies.
+- Bash tools can run in WSL on Windows. Windows setup scripts use PowerShell and WinGet.
+- Media and archive tools use utilities such as FFmpeg, ImageMagick, and 7-Zip. Run `./bin/cv validate` to check all external commands used by `cv`.
+- `yt-dlp.sh` uses Docker to run `yt-dlp`.
+- The OpenAI scripts need `curl`, `jq`, and an `OPENAI_API_KEY`.
 
 ## Notes
 
-This repository is primarily my own working toolbox, so some scripts are intentionally opinionated or machine-specific. Runnable scripts live in `bin/`; WSL configuration lives in `wsl/`.
+This repository is primarily my own working toolbox, so some scripts are intentionally opinionated or machine-specific.
