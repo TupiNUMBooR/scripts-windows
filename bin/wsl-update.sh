@@ -38,6 +38,10 @@ sync_newer "$WSL_FILES_DIR/cache.sqlite3" ~/.cache/gallery-dl/cache.sqlite3
 
 
 # === system packages ===
+echo '[Pacman] Preparing the Arch Linux keyring...'
+pacman-key --init
+pacman-key --populate archlinux
+
 pacman -Sy --needed --ask=4 archlinux-keyring
 pacman -Su --ask=4
 pacman -S --needed --ask=4 - < "$WSL_FILES_DIR/packages.pacman.txt"
