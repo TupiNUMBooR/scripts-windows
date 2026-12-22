@@ -3,50 +3,24 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 
+# === Administrator privileges ===
+$Identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+$Principal = [Security.Principal.WindowsPrincipal]::new($Identity)
+
+if (-not $Principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Write-Host '[Windows] Requesting administrator privileges...'
+    $PowerShellExe = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
+    $ElevatedProcess = Start-Process -FilePath $PowerShellExe -Verb RunAs -PassThru `
+        -WorkingDirectory $PSScriptRoot -ArgumentList "-NoProfile -NoExit -File `"$PSCommandPath`""
+    $ElevatedProcess.WaitForExit()
+    exit $ElevatedProcess.ExitCode
+}
+
+
 # === Variables ===
 $WslDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'wsl'
 $WslUpdateScript = Join-Path $PSScriptRoot 'wsl-update.sh'
 $Distro = 'archlinux'
-
-
-# === PowerShell ===
-Write-Host '[PowerShell] Checking execution policy...'
-
-if ((Get-ExecutionPolicy -Scope CurrentUser) -ne 'RemoteSigned') {
-    Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
-    Write-Host '[PowerShell] Execution policy set to RemoteSigned.'
-}
-
-
-# === PATH ===
-Write-Host '[PATH] Configuring tools directory...'
-
-$ToolsDir = $PSScriptRoot
-$UserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-$UserPathEntries = @(
-    $UserPath -split ';' |
-        Where-Object { $_ }
-)
-
-if ($ToolsDir -notin $UserPathEntries) {
-    $NewUserPath = (@($UserPathEntries) + $ToolsDir) -join ';'
-
-    [Environment]::SetEnvironmentVariable(
-        'Path',
-        $NewUserPath,
-        'User'
-    )
-
-    Write-Host "[PATH] Added to user PATH: $ToolsDir"
-}
-else {
-    Write-Host "[PATH] Already in user PATH: $ToolsDir"
-}
-
-if ($ToolsDir -notin ($env:Path -split ';')) {
-    $env:Path += ";$ToolsDir"
-    Write-Host "[PATH] Added to current process PATH: $ToolsDir"
-}
 
 
 # === Windows configuration ===
@@ -78,7 +52,7 @@ Write-Host "[WSL] Checking $Distro startup..."
 wsl -d $Distro -u root -- true
 
 if ($LASTEXITCODE -ne 0) {
-    throw 'WSL is not ready. If a restart is required, restart Windows and run update.cmd again.'
+    throw 'WSL is not ready. If a restart is required, restart Windows and run update.ps1 again.'
 }
 
 

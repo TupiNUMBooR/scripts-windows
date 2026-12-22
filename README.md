@@ -20,7 +20,7 @@ Most scripts are standalone. Run them from `bin/` or add that directory to your 
 | [ask-ai-image.sh](bin/ask-ai-image.sh) | Generate images with OpenAI and save them as PNG, WebP, or JPEG. |
 | [ask-tts.sh](bin/ask-tts.sh) | Turn text into speech with the OpenAI audio API. |
 | [yt-dlp.sh](bin/yt-dlp.sh) | Download MKV video through Docker. Optionally save MP3 audio, subtitles, and thumbnails. |
-| [update.cmd](bin/update.cmd) | Run [update.ps1](bin/update.ps1) to install Windows apps with WinGet and set up Arch Linux on WSL. |
+| [update.ps1](bin/update.ps1) | Install Windows apps with WinGet and set up Arch Linux on WSL. |
 | [wsl-update.sh](bin/wsl-update.sh), [wsl-save-packages.sh](bin/wsl-save-packages.sh), [wsl-autoremove.sh](bin/wsl-autoremove.sh) | Update Arch on WSL, save its installed package list, and remove packages outside that list. |
 
 Other helpers cover Git archives, WinGet exports, PATH management, PowerShell elevation, Trello exports, Telegram, and password generation.
@@ -54,6 +54,7 @@ ask-tts.sh --help
 ## Requirements
 
 - Bash tools can run in WSL on Windows. Windows setup scripts use PowerShell and WinGet.
+- On Windows, run `.\bin\setup-powershell.cmd` once to set `Bypass` and add `bin` to your user `PATH`. Open a new Windows PowerShell window and run `update.ps1`.
 - Media and archive tools use utilities such as FFmpeg, ImageMagick, and 7-Zip. Run `cv validate` to check all external commands used by `cv`.
 - `yt-dlp.sh` uses Docker to run `yt-dlp`.
 - The OpenAI scripts need `curl`, `jq`, and an `OPENAI_API_KEY`.
