@@ -30,12 +30,12 @@ Other helpers cover Git archives, WinGet exports, PATH management, PowerShell el
 Run these commands from the repository root.
 
 ```bash
-./bin/cv 265 -q 26 -r 1080p video.mov
-./bin/cv jpg -q 88 -r 50% -o converted images/*.png
+cv 265 -q 26 -r 1080p video.mov
+cv jpg -q 88 -r 50% -o converted images/*.png
 
-printf '%s\n' 'Explain this code' | ./bin/ask-ai-text.sh
-./bin/yt-dlp.sh 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
-./bin/yt-dlp.sh -Va 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+printf '%s\n' 'Explain this code' | ask-ai-text.sh
+yt-dlp.sh 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+yt-dlp.sh -Va 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
 ```
 
 The second `yt-dlp.sh` command downloads MP3 audio only.
@@ -43,18 +43,18 @@ The second `yt-dlp.sh` command downloads MP3 audio only.
 Show help for the media and AI tools:
 
 ```bash
-./bin/cv --help
-./bin/cv-avif --help
-./bin/yt-dlp.sh --help
-./bin/ask-ai-text.sh --help
-./bin/ask-ai-image.sh --help
-./bin/ask-tts.sh --help
+cv --help
+cv-avif --help
+yt-dlp.sh --help
+ask-ai-text.sh --help
+ask-ai-image.sh --help
+ask-tts.sh --help
 ```
 
 ## Requirements
 
 - Bash tools can run in WSL on Windows. Windows setup scripts use PowerShell and WinGet.
-- Media and archive tools use utilities such as FFmpeg, ImageMagick, and 7-Zip. Run `./bin/cv validate` to check all external commands used by `cv`.
+- Media and archive tools use utilities such as FFmpeg, ImageMagick, and 7-Zip. Run `cv validate` to check all external commands used by `cv`.
 - `yt-dlp.sh` uses Docker to run `yt-dlp`.
 - The OpenAI scripts need `curl`, `jq`, and an `OPENAI_API_KEY`.
 
