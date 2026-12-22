@@ -98,6 +98,9 @@
           "PackageIdentifier": "qBittorrent.qBittorrent"
         },
         {
+          "PackageIdentifier": "Resilio.ResilioSync"
+        },
+        {
           "PackageIdentifier": "ShareX.ShareX"
         },
         {
