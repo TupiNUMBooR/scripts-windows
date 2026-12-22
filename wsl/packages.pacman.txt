@@ -12,10 +12,13 @@ fastfetch
 ffmpeg
 git
 github-cli
+go
+go-licenses
 go-yq
 htop
 id3v2
 imagemagick
+inetutils
 jq
 less
 libheif
@@ -32,10 +35,12 @@ perl-rename
 python-pip
 python-pipx
 rsync
+sl
 time
 tmux
 ttf-dejavu
 unzip
+uv
 vim
 wget
 xmlstarlet
