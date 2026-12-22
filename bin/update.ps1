@@ -71,24 +71,8 @@ winget import -i "$WslDir\packages.winget.json" @WingetImportArgs
 
 #region Git
 
-$GitUserName = git config --global user.name
-$GitUserEmail = git config --global user.email
-
-if (-not $GitUserName) {
-    $GitUserName = Read-Host 'Git user.name'
-    git config --global user.name $GitUserName
-}
-
-if (-not $GitUserEmail) {
-    $GitUserEmail = Read-Host 'Git user.email'
-    git config --global user.email $GitUserEmail
-}
-
-git config --global init.defaultBranch dev
 git config --global push.autoSetupRemote true
 git config --global core.autocrlf input
-
-$WindowsGitConfig = Join-Path $env:USERPROFILE '.gitconfig'
 
 #endregion
 
@@ -100,9 +84,6 @@ if (-not ((wsl --list --quiet) -replace "`0", '' | ForEach-Object { $_.Trim() } 
 }
 wsl --set-default $Distro
 
-# Initialize the distro before configuring it.
-wsl -d $Distro -u root -- true
-
 #endregion
 
 #region WSL configuration
@@ -111,24 +92,20 @@ Get-Content "$WslDir\wsl.conf" -Raw |
     wsl -d $Distro -u root -- tee /etc/wsl.conf |
     Out-Null
 
-if (Test-Path $WindowsGitConfig) {
-    Get-Content $WindowsGitConfig -Raw |
-        wsl -d $Distro -u root -- tee /root/.gitconfig |
-        Out-Null
-}
-else {
-    Write-Warning "Windows Git config not found: $WindowsGitConfig"
-}
+wsl --terminate $Distro
 
 #endregion
 
 #region WSL packages and configuration
 
 $WslUpdateScriptWindowsPath = $WslUpdateScript -replace '\\', '/'
-$WslUpdateScriptPath = (& wsl -d $Distro -- wslpath -u $WslUpdateScriptWindowsPath).Trim()
-if ($LASTEXITCODE -ne 0) {
+$WslUpdateScriptPath = wsl -d $Distro -- wslpath -u $WslUpdateScriptWindowsPath
+
+if ($LASTEXITCODE -ne 0 -or -not $WslUpdateScriptPath) {
     throw 'Could not resolve the WSL update script path.'
 }
+
+$WslUpdateScriptPath = $WslUpdateScriptPath.Trim()
 
 wsl -d $Distro -- bash $WslUpdateScriptPath
 if ($LASTEXITCODE -ne 0) {
@@ -138,8 +115,6 @@ if ($LASTEXITCODE -ne 0) {
 #endregion
 
 #region Finish
-
-wsl --shutdown
 
 Write-Host ''
 Write-Host 'Update completed.'
