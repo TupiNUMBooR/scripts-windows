@@ -8,55 +8,43 @@ $WslDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'wsl'
 $WslUpdateScript = Join-Path $PSScriptRoot 'wsl-update.sh'
 $Distro = 'archlinux'
 
-$WingetImportArgs = @(
-    '--no-upgrade'
-    '--accept-package-agreements'
-    '--accept-source-agreements'
-)
 
+# === WSL installation ===
+Write-Host '[WSL] Updating WSL...'
+wsl --update
 
-# === WSL startup check ===
-function Invoke-WslSetup {
-    # Windows PowerShell can turn native stderr into a terminating error under Stop.
-    $ErrorActionPreference = 'Continue'
-    $Output = wsl @args 2>&1 | ForEach-Object {
-        $Line = "$_" -replace "`0", ''
-        Write-Host $Line
-        $Line
-    }
-    $ExitCode = $LASTEXITCODE
+Write-Host '[WSL] Checking installed distributions...'
+$InstalledDistros = (wsl --list --quiet) -replace "`0", '' |
+    ForEach-Object { $_.Trim() }
 
-    # WSL can print the Windows restart message and still return zero.
-    $RestartMessage = [System.ComponentModel.Win32Exception]::new(3010).Message
-    if ($ExitCode -in @(3010, 0x80070BC2) -or
-        ($RestartMessage -and ($Output -join "`n").Contains($RestartMessage))) {
-        Write-Warning 'A Windows restart is required. Restart Windows, then run update.cmd again.'
-        exit 3010
-    }
-
-    if ($ExitCode -ne 0) {
-        throw "wsl $($args -join ' ') failed with exit code $ExitCode."
-    }
-}
-
-$InstalledDistros = & {
-    $ErrorActionPreference = 'Continue'
-    wsl --list --quiet 2>$null | ForEach-Object { ($_ -replace "`0", '').Trim() }
-}
 if ($Distro -notin $InstalledDistros) {
-    Invoke-WslSetup --install $Distro --no-launch
+    Write-Host "[WSL] Installing $Distro..."
+    wsl --install $Distro --no-launch
 }
-Invoke-WslSetup --update
-Invoke-WslSetup -d $Distro -u root '--' true
+else {
+    Write-Host "[WSL] $Distro is already installed."
+}
+
+Write-Host "[WSL] Checking $Distro startup..."
+wsl -d $Distro -u root -- true
+
+if ($LASTEXITCODE -ne 0) {
+    throw 'WSL is not ready. If a restart is required, restart Windows and run update.cmd again.'
+}
 
 
 # === PowerShell ===
+Write-Host '[PowerShell] Checking execution policy...'
+
 if ((Get-ExecutionPolicy -Scope CurrentUser) -ne 'RemoteSigned') {
     Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
+    Write-Host '[PowerShell] Execution policy set to RemoteSigned.'
 }
 
 
 # === PATH ===
+Write-Host '[PATH] Configuring tools directory...'
+
 $ToolsDir = $PSScriptRoot
 $UserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 $UserPathEntries = @(
@@ -73,15 +61,21 @@ if ($ToolsDir -notin $UserPathEntries) {
         'User'
     )
 
-    Write-Host "Added to PATH: $ToolsDir"
+    Write-Host "[PATH] Added to user PATH: $ToolsDir"
+}
+else {
+    Write-Host "[PATH] Already in user PATH: $ToolsDir"
 }
 
 if ($ToolsDir -notin ($env:Path -split ';')) {
     $env:Path += ";$ToolsDir"
+    Write-Host "[PATH] Added to current process PATH: $ToolsDir"
 }
 
 
 # === Windows configuration ===
+Write-Host '[Windows] Configuring MPV...'
+
 $MpvDir = Join-Path $env:APPDATA 'mpv'
 
 New-Item -ItemType Directory -Force $MpvDir | Out-Null
@@ -89,9 +83,16 @@ Copy-Item "$WslDir\mpv.conf" "$MpvDir\mpv.conf" -Force
 
 
 # === Windows packages ===
+Write-Host '[Winget] Updating package sources...'
 winget source update
-winget import -i "$WslDir\packages.winget.json" @WingetImportArgs
 
+Write-Host '[Winget] Installing missing packages...'
+winget import -i "$WslDir\packages.winget.json" `
+    --no-upgrade `
+    --accept-package-agreements `
+    --accept-source-agreements
+
+Write-Host '[PATH] Refreshing environment...'
 $env:Path = @(
     [Environment]::GetEnvironmentVariable('Path', 'Machine')
     [Environment]::GetEnvironmentVariable('Path', 'User')
@@ -99,12 +100,17 @@ $env:Path = @(
 
 
 # === Git ===
+Write-Host '[Git] Configuring global settings...'
+
 git config --global push.autoSetupRemote true
 git config --global core.autocrlf input
 
 
 # === WSL configuration ===
+Write-Host "[WSL] Setting default distribution: $Distro"
 wsl --set-default $Distro
+
+Write-Host '[WSL] Checking /etc/wsl.conf...'
 
 $NewConfig = (Get-Content "$WslDir\wsl.conf") -join "`n"
 
@@ -123,15 +129,17 @@ if ($NewConfig.TrimEnd() -cne $CurrentConfig.TrimEnd()) {
         throw 'Failed to update wsl.conf.'
     }
 
-    Write-Host 'Updated /etc/wsl.conf. Shutting down WSL...'
+    Write-Host '[WSL] Updated /etc/wsl.conf. Shutting down WSL...'
     wsl --shutdown
 }
 else {
-    Write-Host '/etc/wsl.conf is up to date.'
+    Write-Host '[WSL] /etc/wsl.conf is up to date.'
 }
 
 
-# === WSL packages and configuration ===
+# === WSL update ===
+Write-Host '[WSL] Resolving update script path...'
+
 $WslUpdateScriptWindowsPath = $WslUpdateScript -replace '\\', '/'
 $WslUpdateScriptPath = wsl -d $Distro -u root -- wslpath -u $WslUpdateScriptWindowsPath
 
@@ -141,7 +149,9 @@ if ($LASTEXITCODE -ne 0 -or -not $WslUpdateScriptPath) {
 
 $WslUpdateScriptPath = $WslUpdateScriptPath.Trim()
 
+Write-Host "[WSL] Running $WslUpdateScriptPath..."
 wsl -d $Distro -u root -- bash $WslUpdateScriptPath
+
 if ($LASTEXITCODE -ne 0) {
     throw "WSL update failed with exit code $LASTEXITCODE."
 }
@@ -150,4 +160,3 @@ if ($LASTEXITCODE -ne 0) {
 # === Finish ===
 Write-Host ''
 Write-Host 'Update completed.'
-
