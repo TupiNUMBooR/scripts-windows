@@ -5,7 +5,16 @@
     {
       "Packages": [
         {
+          "PackageIdentifier": "7zip.7zip"
+        },
+        {
           "PackageIdentifier": "Aegisub.Aegisub"
+        },
+        {
+          "PackageIdentifier": "AIMP.AIMP"
+        },
+        {
+          "PackageIdentifier": "AmneziaVPN.AmneziaVPN"
         },
         {
           "PackageIdentifier": "Audacity.Audacity"
@@ -53,6 +62,9 @@
           "PackageIdentifier": "GIMP.GIMP.3"
         },
         {
+          "PackageIdentifier": "Google.Chrome.EXE"
+        },
+        {
           "PackageIdentifier": "Google.PlatformTools"
         },
         {
@@ -60,6 +72,9 @@
         },
         {
           "PackageIdentifier": "Klocman.BulkCrapUninstaller"
+        },
+        {
+          "PackageIdentifier": "Microsoft.VisualStudioCode"
         },
         {
           "PackageIdentifier": "Mozilla.Firefox"
@@ -74,10 +89,22 @@
           "PackageIdentifier": "OpenJS.NodeJS"
         },
         {
+          "PackageIdentifier": "OpenVPNTechnologies.OpenVPNConnect"
+        },
+        {
           "PackageIdentifier": "PuTTY.PuTTY"
         },
         {
+          "PackageIdentifier": "qBittorrent.qBittorrent"
+        },
+        {
+          "PackageIdentifier": "ShareX.ShareX"
+        },
+        {
           "PackageIdentifier": "Skillbrains.Lightshot"
+        },
+        {
+          "PackageIdentifier": "Tailscale.Tailscale"
         },
         {
           "PackageIdentifier": "Telegram.TelegramDesktop"
