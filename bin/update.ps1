@@ -53,6 +53,44 @@ New-Item -ItemType Directory -Force $MpvDir | Out-Null
 Copy-Item "$WslDir\mpv.conf" "$MpvDir\mpv.conf" -Force
 
 
+# === ShareX configuration ===
+# Restore before WinGet can launch ShareX for the first time.
+$ShareXBackup = Join-Path $WslDir 'ShareX-19.0.2-WOLF-WIN-backup.sxb'
+
+if (-not (Test-Path -LiteralPath $ShareXBackup -PathType Leaf)) {
+    Write-Warning "ShareX backup not found: $ShareXBackup"
+}
+elseif (Get-Process -Name ShareX -ErrorAction SilentlyContinue) {
+    Write-Warning 'ShareX is running. Close it before running the update to restore its settings.'
+}
+else {
+    $ShareXDir = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'ShareX'
+    $ShareXConfigFiles = @('ApplicationConfig.json', 'HotkeysConfig.json', 'UploadersConfig.json')
+
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $ShareXArchive = [IO.Compression.ZipFile]::OpenRead($ShareXBackup)
+    try {
+        $ShareXEntries = foreach ($FileName in $ShareXConfigFiles) {
+            $Entry = $ShareXArchive.GetEntry($FileName)
+            if ($null -eq $Entry) {
+                throw "ShareX backup is missing $FileName."
+            }
+            $Entry
+        }
+
+        New-Item -ItemType Directory -Force $ShareXDir | Out-Null
+        foreach ($Entry in $ShareXEntries) {
+            $Destination = Join-Path $ShareXDir $Entry.Name
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($Entry, $Destination, $true)
+        }
+    }
+    finally {
+        $ShareXArchive.Dispose()
+    }
+    Write-Host "Restored ShareX settings: $ShareXDir"
+}
+
+
 # === Windows packages ===
 winget source update
 winget import -i "$WslDir\packages.winget.json" @WingetImportArgs
