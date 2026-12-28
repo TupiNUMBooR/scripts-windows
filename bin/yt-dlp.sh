@@ -18,25 +18,13 @@ Usage: $script [OPTIONS] URL [URL...]
 By default, download MKV video, preferring 1080p.
 With -V, select at least one of -a, -s, or -t. Short options can be combined.
 The script tries to pull the Docker image before downloading. Files are saved to the current directory.
+Before downloading, the container installs curl_cffi.
 
 Examples:
   $script 'https://www.youtube.com/watch?v=VIDEO_ID'
   $script -ast 'https://www.youtube.com/watch?v=VIDEO_ID'
   $script -Vast 'https://www.youtube.com/watch?v=VIDEO_ID'
 EOF
-}
-
-download() {
-    docker run --rm "${docker_run_options[@]}" \
-        -v youtube-dl_data:/config \
-        -v "$PWD":/downloads \
-        -w /downloads \
-        --entrypoint yt-dlp \
-        "$image" \
-        --ignore-config \
-        --windows-filenames \
-        --no-overwrites \
-        "$@"
 }
 
 video=true
@@ -133,14 +121,32 @@ if ! $pull; then
 elif ! docker pull "$image"; then
     printf 'Warning: could not pull %s. Trying to run it anyway.\n' "$image" >&2
 fi
-download "${args[@]}" "${urls[@]}"
+docker run --rm "${docker_run_options[@]}" \
+    -v youtube-dl_data:/config \
+    -v "$PWD":/downloads \
+    -w /downloads \
+    --entrypoint /bin/sh \
+    "$image" -ec '
+        subtitles=$1
+        option_count=$2
+        shift 2
 
-if $subtitles; then
-    download \
-        --skip-download \
-        --no-write-subs \
-        --write-auto-subs \
-        --sub-langs "ru,en" \
-        -o "%(title)s [%(id)s].auto.%(ext)s" \
-        "${urls[@]}"
-fi
+        python -m pip install --disable-pip-version-check --no-cache-dir "yt-dlp[pin-curl-cffi]"
+
+        download() {
+            yt-dlp --ignore-config --windows-filenames --no-overwrites "$@"
+        }
+
+        download "$@"
+
+        if "$subtitles"; then
+            shift "$option_count"
+            download \
+                --skip-download \
+                --no-write-subs \
+                --write-auto-subs \
+                --sub-langs "ru,en" \
+                -o "%(title)s [%(id)s].auto.%(ext)s" \
+                "$@"
+        fi
+    ' yt-dlp "$subtitles" "${#args[@]}" "${args[@]}" "${urls[@]}"
