@@ -13,7 +13,7 @@
         { "PackageIdentifier": "Git.Git" },
         { "PackageIdentifier": "Google.Chrome.EXE" },
         { "PackageIdentifier": "Klocman.BulkCrapUninstaller" },
-        { "PackageIdentifier": "mpv.net" },
+        { "PackageIdentifier": "shinchiro.mpv" },
         { "PackageIdentifier": "qBittorrent.qBittorrent" },
         { "PackageIdentifier": "Tailscale.Tailscale" },
         { "PackageIdentifier": "Valve.Steam" }

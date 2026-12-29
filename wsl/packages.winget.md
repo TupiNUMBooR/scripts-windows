@@ -35,13 +35,13 @@ winget install --id <ID> --exact --source msstore
 | `Klocman.BulkCrapUninstaller` | ✓ | Массовое удаление программ |
 | `Microsoft.VisualStudioCode` | — | Редактор кода; вариант из winget |
 | `Mozilla.Firefox` | — | Альтернативный веб-браузер |
-| `mpv.net` | ✓ | Видеоплеер на базе mpv |
 | `Obsidian.Obsidian` | — | Локальные Markdown-заметки |
 | `OpenJS.NodeJS` | — | JavaScript runtime и npm |
 | `OpenVPNTechnologies.OpenVPNConnect` | — | OpenVPN-клиент; вариант из winget |
 | `PuTTY.PuTTY` | — | SSH, Telnet и последовательный порт |
 | `qBittorrent.qBittorrent` | ✓ | BitTorrent-клиент |
 | `REALiX.HWiNFO` | — | Диагностика железа и датчики |
+| `shinchiro.mpv` | ✓ | Видеоплеер mpv |
 | `ShareX.ShareX` | — | Скриншоты и запись экрана; вариант из winget |
 | `Skillbrains.Lightshot` | — | Скриншоты; альтернатива ShareX |
 | `Tailscale.Tailscale` | ✓ | Приватная mesh VPN |
